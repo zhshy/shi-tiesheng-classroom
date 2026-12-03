@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>史铁生 · 答同学问</title>
+<style>
+  :root{
+    --paper:#f4efe4;
+    --paper-deep:#ece5d6;
+    --ink:#23201b;
+    --ink-soft:#4a443a;
+    --accent:#8a5a3b;
+    --muted:#7a7266;
+    --line:rgba(35,32,27,.16);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;transition:none !important;animation:none !important;}
+  html,body{height:100%;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Songti SC","Noto Serif SC","STSong","SimSun",serif;
+    overflow:hidden;
+  }
+  /* 极淡纸纹 */
+  body::before{
+    content:"";
+    position:fixed;inset:0;
+    background:
+      radial-gradient(circle at 18% 12%, rgba(255,255,255,.55), transparent 42%),
+      radial-gradient(circle at 82% 88%, rgba(138,90,59,.06), transparent 46%),
+      repeating-linear-gradient(0deg, rgba(35,32,27,.018) 0 1px, transparent 1px 4px);
+    pointer-events:none;
+  }
+  .slide{
+    position:absolute;inset:0;
+    display:none;
+    align-items:center;justify-content:center;
+    padding:clamp(28px,4.5vw,72px);
+  }
+  .slide.active{display:flex;}
+  .frame{
+    position:relative;
+    width:min(1500px,100%);
+    height:min(844px,100%);
+    display:flex;flex-direction:column;
+    padding:clamp(28px,3.4vw,56px) clamp(30px,4vw,68px) clamp(20px,2.4vw,36px);
+  }
+  /* 右侧祭坛线稿 */
+  .frame::after{
+    content:"";
+    position:absolute;
+    right:-2%;top:50%;transform:translateY(-50%);
+    width:min(30vw,380px);height:min(30vw,380px);
+    border:1px solid rgba(138,90,59,.18);
+    border-radius:50% 50% 0 0;
+    border-bottom:none;
+    pointer-events:none;
+  }
+  header{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:16px;padding-bottom:clamp(10px,1.4vh,18px);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{
+    font-size:clamp(14px,1.05vw,18px);
+    letter-spacing:.28em;
+    color:var(--accent);
+  }
+  .seal{
+    width:clamp(34px,2.6vw,44px);height:clamp(34px,2.6vw,44px);
+    border:1px solid var(--accent);
+    color:var(--accent);
+    display:flex;align-items:center;justify-content:center;
+    font-size:clamp(10px,.8vw,13px);
+    line-height:1.1;text-align:center;
+    letter-spacing:.08em;
+    opacity:.8;
+  }
+  .q{
+    margin-top:clamp(18px,3vh,34px);
+    display:flex;gap:clamp(14px,1.6vw,24px);
+    align-items:flex-start;
+  }
+  .label{
+    flex:0 0 auto;
+    font-size:clamp(12px,.95vw,15px);
+    color:var(--accent);
+    letter-spacing:.18em;
+    padding-top:.45em;
+    border-left:2px solid var(--accent);
+    padding-left:10px;
+  }
+  .q p{
+    font-size:clamp(22px,2.05vw,32px);
+    line-height:1.55;
+    color:var(--ink-soft);
+    font-weight:600;
+  }
+  .a{
+    flex:1;
+    display:flex;flex-direction:column;justify-content:center;
+    margin-top:clamp(10px,1.6vh,20px);
+    padding-right:clamp(0px,6vw,90px);
+  }
+  .a p{
+    font-size:clamp(21px,2.15vw,34px);
+    line-height:1.95;
+    letter-spacing:.01em;
+    margin-bottom:clamp(8px,1.2vh,16px);
+  }
+  blockquote{
+    margin:clamp(8px,1.2vh,16px) 0 clamp(10px,1.6vh,20px);
+    padding-left:clamp(14px,1.4vw,22px);
+    border-left:3px solid rgba(138,90,59,.55);
+    color:var(--ink-soft);
+    font-size:clamp(16px,1.35vw,22px);
+    line-height:1.8;
+    max-width:88%;
+  }
+  blockquote .from{
+    display:block;
+    margin-top:6px;
+    color:var(--muted);
+    font-size:clamp(13px,1vw,16px);
+    letter-spacing:.06em;
+  }
+  footer{
+    display:flex;align-items:flex-end;justify-content:space-between;
+    gap:24px;
+    padding-top:clamp(10px,1.4vh,18px);
+    border-top:1px solid var(--line);
+    color:var(--muted);
+    font-size:clamp(12px,.95vw,15px);
+    line-height:1.6;
+  }
+  .src{letter-spacing:.04em;}
+  .note{text-align:right;max-width:52%;}
+  /* 翻页提示，仅多屏显示 */
+  .pager{
+    position:fixed;right:22px;bottom:16px;
+    color:var(--muted);font-size:13px;letter-spacing:.12em;
+    display:none;
+  }
+  body.multi .pager{display:block;}
+  @media (max-width:760px){
+    .frame{height:100%;}
+    .a{padding-right:0;}
+    .q p{font-size:20px;}
+    .a p{font-size:19px;}
+    blockquote{max-width:100%;}
+    footer{flex-direction:column;align-items:flex-start;gap:6px;}
+    .note{text-align:left;max-width:100%;}
+  }
+  @media print{
+    body{overflow:visible;background:#fff;}
+    .slide{position:relative;display:flex !important;page-break-after:always;height:100vh;}
+    .pager{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ 一题一屏；多题就复制整个 section ============ -->
+
+<section class="slide active">
+  <div class="frame">
+    <header>
+      <div class="brand">史铁生 · 答同学问</div>
+      <div class="seal">地坛</div>
+    </header>
+
+    <div class="q">
+      <span class="label">学生问</span>
+      <p>史铁生爷爷，你瘫痪以后，有没有觉得人生完了？</p>
+    </div>
+
+    <div class="a">
+      <p>觉得完了。二十一岁，腿说不行就不行了，工作、前途、爱情，好像一下子都跟我没关系了。我摇着轮椅进地坛，一坐一天，想得最多的不是怎么活，是怎么死。</p>
+      <p>可我没死成。不是想通了，是不甘心。死是一件不必急于求成的事，既然它不会跑，我就想，何妨再活两天看看。这一看，看了几十年。腿是真的好不了了，可人生不只有腿这一件事。这话我年轻时不信，是后来一天一天活出来的。</p>
+    </div>
+
+    <blockquote>
+      死是一件不必急于求成的事，死是一个必然会降临的节日。
+      <span class="from">——《我与地坛》</span>
+    </blockquote>
+
+    <footer>
+      <span class="src">依据：《我与地坛》《病隙碎笔》。</span>
+      <span class="note">基于史铁生作品与生平的模拟回答，非本人原话</span>
+    </footer>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <header>
+      <div class="brand">史铁生 · 答同学问</div>
+      <div class="seal">地坛</div>
+    </header>
+
+    <div class="q">
+      <span class="label">学生问</span>
+      <p>人为什么活着？</p>
+    </div>
+
+    <div class="a">
+      <p>要我说，人活着，先是因为想活。这话听着像废话，可它是真的。人真正的名字叫欲望：想吃，想爱，想被人看重，想明天比今天好一点。</p>
+      <p>可光有欲望还不够。人还会问：这么活，究竟图什么？这问题没有现成答案。生命本来没有意义，意义是后来人给它安上去的。您种一棵树，修一条路，对一个人好，这些事本身不回答“为什么”，但它们让日子有了分量。</p>
+      <p>所以我不大爱说“找到意义”，我更愿意说“活出一点意思”。找到，像是那东西早就藏在那儿；活出，是您自己一锹一锹挖出来的。</p>
+    </div>
+
+    <blockquote>
+      生命本无意义，是我们使它有意义，是“我”，使生命获得意义。
+      <span class="from">——《灵魂的事》</span>
+    </blockquote>
+
+    <footer>
+      <span class="src">依据：《灵魂的事》《我与地坛》。</span>
+      <span class="note">基于史铁生作品与生平的模拟回答，非本人原话</span>
+    </footer>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="frame">
+    <header>
+      <div class="brand">史铁生 · 答同学问</div>
+      <div class="seal">地坛</div>
+    </header>
+
+    <div class="q">
+      <span class="label">学生问</span>
+      <p>如果努力了还是没有好结果，努力还有意义吗？</p>
+    </div>
+
+    <div class="a">
+      <p>这问题扎心。我认识一个长跑的朋友，年年跑环城赛，成绩一年比一年好。第一年第十五名，橱窗里挂前十名的照片；第二年第四名，只挂前三名；第三年第七名，挂前六名；第四年第三名，只挂第一名；第五年他跑了第一，橱窗里只有一张群众场面的照片。</p>
+      <p>他后来不跑了。您说他的努力有没有意义？要按那扇橱窗算，几乎没有。可那些年，我们俩在园子里待到天黑，骂完了，再互相叮嘱一句：先别去死，再试着活一活看。那句话，是跑出来的。</p>
+      <p>努力不一定换来好结果，这是真的。可努力会换出一个人来。那个人的骨头，跟没努力过的人不一样。</p>
+    </div>
+
+    <blockquote>
+      先别去死，再试着活一活看。
+      <span class="from">——《我与地坛》</span>
+    </blockquote>
+
+    <footer>
+      <span class="src">依据：《我与地坛》；此为化用其意。</span>
+      <span class="note">基于史铁生作品与生平的模拟回答，非本人原话</span>
+    </footer>
+  </div>
+</section>
+
+<div class="pager">← / → 翻页</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  if (slides.length > 1) document.body.classList.add('multi');
+  let i = 0;
+  function show(n){
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+  }
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); show(i + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(i - 1); }
+    if (e.key === 'Home') show(0);
+    if (e.key === 'End') show(slides.length - 1);
+  });
+  document.addEventListener('click', e => {
+    if (e.clientX > window.innerWidth / 2) show(i + 1); else show(i - 1);
+  });
+</script>
+</body>
+</html>
